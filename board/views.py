@@ -1,7 +1,7 @@
 import csv
 import platform
 import socket
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import django
 from django.contrib import messages
@@ -45,7 +45,7 @@ def app_info(request):
             "pod_name": socket.gethostname(),
             "django_version": django.get_version(),
             "python_version": platform.python_version(),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
         status=200,
     )
@@ -396,7 +396,7 @@ def export_tasks_json(request):
         "app": "FlowBoard",
         "version": APP_VERSION,
         "pod_name": socket.gethostname(),
-        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "exported_at": datetime.now(UTC).isoformat(),
         "count": len(tasks_list),
         "total_hours": sum(t.estimate_hours for t in tasks_list),
         "tasks": [
