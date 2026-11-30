@@ -7,37 +7,49 @@
         <div class="p-6">
             <!-- Brand -->
             <div class="flex items-center justify-between mb-8">
-                <a href="{% url 'board:dashboard' %}" class="flex items-center gap-2.5 group min-w-0">
-                    <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <a href="{% url 'board:dashboard' %}" class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-violet-500/25 hover:scale-105 transition">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
                         </svg>
-                    </div>
+                    </a>
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <span class="font-bold text-lg tracking-tight text-white leading-none">FlowBoard</span>
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <a href="{% url 'board:dashboard' %}" class="font-bold text-lg tracking-tight text-white leading-none hover:text-violet-200 transition">FlowBoard</a>
+                            <button type="button" onclick="openModal('releaseModal')" title="Информация о релизе v3.0 и поде"
+                                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-300 border border-violet-500/35 whitespace-nowrap transition cursor-pointer">
+                                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
                                 {{ app_version }}
-                            </span>
+                            </button>
                         </div>
                         <span class="text-[11px] font-mono text-slate-400 block mt-1">PostgreSQL + Django 5</span>
                     </div>
-                </a>
+                </div>
             </div>
 
-            <!-- Navigation / All Tasks -->
-            <div class="space-y-1 mb-8">
+            <!-- Navigation / Overview -->
+            <div class="space-y-1.5 mb-8">
                 <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Обзор</p>
                 <a href="{% url 'board:dashboard' %}"
-                   class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition {% if not selected_project %}bg-indigo-500/15 text-indigo-300 border border-indigo-500/30{% else %}text-slate-400 hover:text-slate-200 hover:bg-slate-800/50{% endif %}">
+                   class="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition {% if not selected_project and not only_overdue %}bg-violet-500/15 text-violet-300 border border-violet-500/30{% else %}text-slate-400 hover:text-slate-200 hover:bg-slate-800/50{% endif %}">
                     <span class="flex items-center gap-2.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                         Все задачи
                     </span>
-                    <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">{{ stats.total }}</span>
+                    <span id="sidebar-total" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">{{ stats.total }}</span>
+                </a>
+
+                <a href="?overdue=1{% if selected_project %}&project={{ selected_project.id }}{% endif %}"
+                   class="flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition {% if only_overdue %}bg-rose-500/15 text-rose-300 border border-rose-500/30{% else %}text-slate-400 hover:text-slate-200 hover:bg-slate-800/50{% endif %}">
+                    <span class="flex items-center gap-2.5">
+                        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Просроченные
+                    </span>
+                    <span id="sidebar-overdue" class="text-xs font-mono px-2 py-0.5 rounded-md {% if stats.overdue > 0 %}bg-rose-500/20 text-rose-300{% else %}bg-slate-800 text-slate-400{% endif %}">{{ stats.overdue }}</span>
                 </a>
             </div>
 
@@ -45,13 +57,13 @@
             <div>
                 <div class="flex items-center justify-between px-3 mb-2">
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Проекты</p>
-                    <button onclick="document.getElementById('projectModal').classList.remove('hidden')"
-                            class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1 transition">
+                    <button type="button" onclick="openModal('projectModal')"
+                            class="text-xs text-violet-400 hover:text-violet-300 font-medium flex items-center gap-1 transition">
                         + Новый
                     </button>
                 </div>
 
-                <div class="space-y-1 max-h-[380px] overflow-y-auto pr-1">
+                <div class="space-y-1 max-h-[340px] overflow-y-auto pr-1">
                     {% for project in projects %}
                     <a href="?project={{ project.id }}"
                        class="block px-3 py-2.5 rounded-xl text-sm transition {% if selected_project and selected_project.id == project.id %}bg-slate-800/90 text-white border border-slate-700{% else %}text-slate-400 hover:text-slate-200 hover:bg-slate-800/40{% endif %}">
@@ -69,7 +81,7 @@
                             <span class="text-xs font-mono text-slate-500">{{ project.done_tasks }}/{{ project.total_tasks }}</span>
                         </div>
                         <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
-                            <div class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: {{ project.progress_percent }}%"></div>
+                            <div class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 rounded-full transition-all duration-300" style="width: {{ project.progress_percent }}%"></div>
                         </div>
                     </a>
                     {% empty %}
@@ -87,18 +99,23 @@
             <form method="post" action="{% url 'board:seed_demo_data' %}">
                 {% csrf_token %}
                 <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-medium transition flex items-center justify-center gap-2">
-                    <span>⚡ Загрузить демо-данные</span>
+                    <span>⚡ Загрузить демо-данные v3.0</span>
                 </button>
             </form>
             {% endif %}
             <div class="flex items-center justify-between text-xs text-slate-500">
                 <span>Админ-панель</span>
-                <a href="/admin/" class="font-mono text-slate-400 hover:text-indigo-400 transition">/admin &rarr;</a>
+                <a href="/admin/" class="font-mono text-slate-400 hover:text-violet-400 transition">/admin &rarr;</a>
             </div>
-            <div class="px-3 py-2 rounded-xl bg-surface-900/70 border border-slate-800/90 text-[11px] font-mono text-slate-400 flex items-center gap-2" title="Pod: {{ pod_name }}">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                <span class="truncate">Pod: {{ pod_name }}</span>
-            </div>
+            <button type="button" onclick="openModal('releaseModal')"
+                    class="w-full px-3 py-2 rounded-xl bg-surface-900/70 hover:bg-surface-900 border border-slate-800/90 hover:border-violet-500/40 text-[11px] font-mono text-slate-400 flex items-center justify-between gap-2 transition text-left"
+                    title="Pod: {{ pod_name }} (нажмите для диагностики)">
+                <span class="flex items-center gap-2 min-w-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0"></span>
+                    <span class="truncate">Pod: {{ pod_name }}</span>
+                </span>
+                <span class="text-[10px] text-violet-400 shrink-0">{{ app_release }}</span>
+            </button>
         </div>
     </aside>
 
@@ -108,58 +125,104 @@
         <header class="border-b border-slate-800/80 bg-surface-900/60 backdrop-blur-md sticky top-0 z-20 px-6 py-4">
             <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <!-- Mobile version badge -->
+                        <button type="button" onclick="openModal('releaseModal')"
+                                class="lg:hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/35">
+                            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                            {{ app_version }}
+                        </button>
+
                         <h1 class="text-xl font-bold text-white tracking-tight">
                             {% if selected_project %}
                                 {{ selected_project.name }}
+                            {% elif only_overdue %}
+                                Просроченные задачи
                             {% else %}
                                 Рабочее пространство
                             {% endif %}
                         </h1>
-                        {% if selected_project %}
-                        <a href="{% url 'board:dashboard' %}" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 hover:text-white transition">
-                            Сбросить фильтр ✕
+
+                        {% if has_active_filters %}
+                        <a href="{% url 'board:dashboard' %}" class="text-xs px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-400 hover:text-white border border-slate-700/70 transition">
+                            Сбросить фильтры ✕
                         </a>
+                        {% endif %}
+
+                        {% if selected_project %}
+                        <form method="post" action="{% url 'board:archive_project' selected_project.id %}"
+                              onsubmit="return confirm('Переместить проект «{{ selected_project.name }}» в архив?');" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs px-2.5 py-0.5 rounded-md bg-surface-800 text-slate-400 hover:text-amber-300 border border-slate-800 hover:border-amber-500/30 transition">
+                                В архив
+                            </button>
+                        </form>
                         {% endif %}
                     </div>
                     <p class="text-xs text-slate-400 mt-0.5">
                         {% if selected_project and selected_project.description %}
                             {{ selected_project.description }}
                         {% else %}
-                            Канбан-доска спринтов, контроль приоритетов и аналитика задач
+                            Интерактивная Drag &amp; Drop Канбан-доска v3.0, дедлайны и аналитика спринта
                         {% endif %}
                     </p>
                 </div>
 
-                <!-- Search & Actions -->
-                <div class="flex items-center gap-3 flex-wrap">
-                    <form method="get" class="flex items-center gap-2">
+                <!-- Search, Sort, Export & Actions -->
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <form method="get" class="flex items-center gap-2 flex-wrap">
                         {% if selected_project %}
                         <input type="hidden" name="project" value="{{ selected_project.id }}">
                         {% endif %}
+                        {% if only_overdue %}
+                        <input type="hidden" name="overdue" value="1">
+                        {% endif %}
+
                         <div class="relative">
-                            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по задачам или тегу..."
-                                   class="w-56 sm:w-64 bg-surface-800 border border-slate-700/80 focus:border-indigo-500 rounded-xl pl-3.5 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none transition">
+                            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по задачам или #тегу..."
+                                   class="w-48 sm:w-56 bg-surface-800 border border-slate-700/80 focus:border-violet-500 rounded-xl pl-3.5 pr-8 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none transition">
                             {% if search_query %}
-                            <a href="?{% if selected_project %}project={{ selected_project.id }}{% endif %}" class="absolute right-2.5 top-2 text-slate-500 hover:text-slate-300 text-xs">✕</a>
+                            <a href="?{% if selected_project %}project={{ selected_project.id }}&{% endif %}{% if selected_priority %}priority={{ selected_priority }}&{% endif %}{% if selected_sort != 'priority' %}sort={{ selected_sort }}{% endif %}"
+                               class="absolute right-2.5 top-2 text-slate-500 hover:text-slate-300 text-xs">✕</a>
                             {% endif %}
                         </div>
+
                         <select name="priority" onchange="this.form.submit()"
-                                class="bg-surface-800 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                                class="bg-surface-800 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-violet-500">
                             <option value="">Все приоритеты</option>
                             {% for key, label in priority_choices %}
                             <option value="{{ key }}" {% if selected_priority == key %}selected{% endif %}>{{ label }}</option>
                             {% endfor %}
                         </select>
+
+                        <select name="sort" onchange="this.form.submit()"
+                                class="bg-surface-800 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-violet-500">
+                            {% for sort_key, sort_label in sort_choices %}
+                            <option value="{{ sort_key }}" {% if selected_sort == sort_key %}selected{% endif %}>{{ sort_label }}</option>
+                            {% endfor %}
+                        </select>
                     </form>
 
-                    <button onclick="document.getElementById('projectModal').classList.remove('hidden')"
+                    <!-- Export Buttons -->
+                    <div class="inline-flex items-center rounded-xl bg-surface-800 border border-slate-700/80 p-0.5" title="Экспорт текущей выборки">
+                        <a href="{% url 'board:export_tasks_csv' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}"
+                           class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono text-slate-300 hover:text-white hover:bg-surface-700 transition">
+                            CSV
+                        </a>
+                        <a href="{% url 'board:export_tasks_json' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}"
+                           class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono text-slate-300 hover:text-cyan-300 hover:bg-surface-700 transition">
+                            JSON
+                        </a>
+                    </div>
+
+                    <button type="button" onclick="openModal('projectModal')"
                             class="px-3.5 py-2 rounded-xl bg-surface-700 hover:bg-surface-600 border border-slate-700 text-xs font-medium text-slate-200 transition">
                         + Проект
                     </button>
 
-                    <button onclick="document.getElementById('taskModal').classList.remove('hidden')"
-                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
+                    <button type="button" onclick="openModal('taskModal')"
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-xs font-semibold text-white shadow-lg shadow-violet-600/25 transition flex items-center gap-1.5"
+                            title="Горячая клавиша: N">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                         </svg>
@@ -176,24 +239,24 @@
             <div class="px-4 py-3 rounded-xl text-xs font-medium border flex items-center justify-between
                 {% if message.tags == 'error' %}bg-rose-500/10 border-rose-500/30 text-rose-300
                 {% elif message.tags == 'success' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-300
-                {% else %}bg-indigo-500/10 border-indigo-500/30 text-indigo-300{% endif %}">
+                {% else %}bg-violet-500/10 border-violet-500/30 text-violet-300{% endif %}">
                 <span>{{ message }}</span>
-                <button onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">✕</button>
+                <button type="button" onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">✕</button>
             </div>
             {% endfor %}
         </div>
         {% endif %}
 
         <!-- Bento Metrics Bar -->
-        <section class="px-6 pt-6 max-w-[1600px] mx-auto w-full">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <section class="px-6 pt-6 max-w-[1600px] mx-auto w-full space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="bg-surface-800/70 border border-slate-800/90 rounded-2xl p-4 flex items-center justify-between">
                     <div>
                         <span class="text-xs text-slate-400">Всего задач</span>
-                        <p class="text-2xl font-bold text-white font-mono mt-1">{{ stats.total }}</p>
-                        <span class="text-[11px] text-slate-500">Оценка: {{ stats.total_hours }} ч.</span>
+                        <p id="stat-total" class="text-2xl font-bold text-white font-mono mt-1">{{ stats.total }}</p>
+                        <span class="text-[11px] text-slate-500">Оценка: <span id="stat-total-hours">{{ stats.total_hours }}</span> ч.</span>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                    <div class="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
@@ -203,8 +266,8 @@
                 <div class="bg-surface-800/70 border border-slate-800/90 rounded-2xl p-4 flex items-center justify-between">
                     <div>
                         <span class="text-xs text-slate-400">Активно в работе</span>
-                        <p class="text-2xl font-bold text-indigo-400 font-mono mt-1">{{ stats.in_progress }}</p>
-                        <span class="text-[11px] text-slate-500">Текущий спринт</span>
+                        <p id="stat-in-progress" class="text-2xl font-bold text-indigo-400 font-mono mt-1">{{ stats.in_progress }}</p>
+                        <span class="text-[11px] text-slate-500">На проверке: <span id="stat-review">{{ stats.review }}</span></span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -216,8 +279,8 @@
                 <div class="bg-surface-800/70 border border-slate-800/90 rounded-2xl p-4 flex items-center justify-between">
                     <div>
                         <span class="text-xs text-slate-400">Критичный приоритет</span>
-                        <p class="text-2xl font-bold text-rose-400 font-mono mt-1">{{ stats.critical }}</p>
-                        <span class="text-[11px] text-slate-500">Требуют внимания</span>
+                        <p id="stat-critical" class="text-2xl font-bold text-rose-400 font-mono mt-1">{{ stats.critical }}</p>
+                        <span class="text-[11px] text-slate-500">Открытые блокеры</span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -226,11 +289,25 @@
                     </div>
                 </div>
 
-                <div class="bg-surface-800/70 border border-slate-800/90 rounded-2xl p-4 flex items-center justify-between">
+                <a href="?overdue=1{% if selected_project %}&project={{ selected_project.id }}{% endif %}"
+                   class="bg-surface-800/70 hover:bg-surface-800 border {% if stats.overdue > 0 %}border-amber-500/30{% else %}border-slate-800/90{% endif %} rounded-2xl p-4 flex items-center justify-between transition">
                     <div>
-                        <span class="text-xs text-slate-400">Прогресс выполнения</span>
-                        <p class="text-2xl font-bold text-emerald-400 font-mono mt-1">{{ stats.completion_rate }}%</p>
-                        <span class="text-[11px] text-slate-500">Завершено: {{ stats.done }}</span>
+                        <span class="text-xs text-slate-400">Просрочено</span>
+                        <p id="stat-overdue" class="text-2xl font-bold {% if stats.overdue > 0 %}text-amber-400{% else %}text-slate-300{% endif %} font-mono mt-1">{{ stats.overdue }}</p>
+                        <span class="text-[11px] text-slate-500">Контроль дедлайнов</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <div class="col-span-2 lg:col-span-1 bg-surface-800/70 border border-slate-800/90 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-slate-400">Прогресс спринта</span>
+                        <p class="text-2xl font-bold text-emerald-400 font-mono mt-1"><span id="stat-completion-rate">{{ stats.completion_rate }}</span>%</p>
+                        <span class="text-[11px] text-slate-500">Часы: <span id="stat-done-hours">{{ stats.done_hours }}</span>/{{ stats.total_hours }} ч.</span>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -239,29 +316,46 @@
                     </div>
                 </div>
             </div>
+
+            <!-- v3.0 Multi-segment Sprint Bar -->
+            <div class="bg-surface-800/50 border border-slate-800/80 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-4 text-[11px] text-slate-400 flex-wrap">
+                    <span class="font-semibold text-slate-300 uppercase tracking-wider text-[10px]">Баланс статусов</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Готово: <strong id="legend-done" class="text-slate-200 font-mono">{{ stats.done }}</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Проверка: <strong id="legend-review" class="text-slate-200 font-mono">{{ stats.review }}</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-400"></span>В работе: <strong id="legend-in-progress" class="text-slate-200 font-mono">{{ stats.in_progress }}</strong></span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-500"></span>К выполнению: <strong id="legend-todo" class="text-slate-200 font-mono">{{ stats.todo }}</strong></span>
+                </div>
+                <div class="w-full sm:w-72 md:w-96 h-2 bg-surface-900 rounded-full overflow-hidden flex border border-slate-800">
+                    <div id="bar-done" class="bg-emerald-400 h-full transition-all duration-300" style="width: {{ stats.pct_done }}%"></div>
+                    <div id="bar-review" class="bg-amber-400 h-full transition-all duration-300" style="width: {{ stats.pct_review }}%"></div>
+                    <div id="bar-in-progress" class="bg-indigo-400 h-full transition-all duration-300" style="width: {{ stats.pct_in_progress }}%"></div>
+                    <div id="bar-todo" class="bg-slate-600 h-full transition-all duration-300" style="width: {{ stats.pct_todo }}%"></div>
+                </div>
+            </div>
         </section>
 
         <!-- Kanban Columns -->
         <section class="p-6 max-w-[1600px] mx-auto w-full flex-1">
             {% if stats.total == 0 %}
             <div class="bg-surface-800/50 border border-dashed border-slate-800 rounded-2xl p-12 text-center my-4">
-                <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mx-auto mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/20 text-violet-400 flex items-center justify-center mx-auto mb-4">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
                     </svg>
                 </div>
                 <h3 class="text-base font-semibold text-white mb-1">База данных готова к работе</h3>
                 <p class="text-xs text-slate-400 max-w-md mx-auto mb-6">
-                    Создайте свою первую задачу или загрузите готовый демо-набор проектов и задач в один клик.
+                    Создайте свою первую задачу или загрузите готовый демо-набор проектов и задач FlowBoard v3.0 в один клик.
                 </p>
                 <div class="flex items-center justify-center gap-3">
                     <form method="post" action="{% url 'board:seed_demo_data' %}">
                         {% csrf_token %}
                         <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
-                            ⚡ Заполнить демо-данными
+                            ⚡ Заполнить демо-данными v3.0
                         </button>
                     </form>
-                    <button onclick="document.getElementById('taskModal').classList.remove('hidden')"
+                    <button type="button" onclick="openModal('taskModal')"
                             class="px-4 py-2.5 rounded-xl bg-surface-700 hover:bg-surface-600 border border-slate-700 text-xs font-medium text-slate-200 transition">
                         + Создать задачу вручную
                     </button>
@@ -271,24 +365,41 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-start">
                 {% for col in columns %}
-                <div class="bg-surface-800/50 border border-slate-800/90 rounded-2xl p-4 flex flex-col min-h-[520px]">
+                <div data-kanban-column="{{ col.key }}"
+                     class="bg-surface-800/50 border border-slate-800/90 rounded-2xl p-4 flex flex-col min-h-[520px] transition-colors">
                     <!-- Column Header -->
                     <div class="flex items-center justify-between mb-4 px-1">
                         <div class="flex items-center gap-2">
                             <span class="w-2.5 h-2.5 rounded-full {{ col.dot }}"></span>
                             <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">{{ col.label }}</h2>
                         </div>
-                        <span class="text-xs font-mono px-2 py-0.5 rounded-lg bg-surface-700 text-slate-400 border border-slate-700/60">
-                            {{ col.tasks|length }}
-                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <span data-col-hours class="text-[10px] font-mono text-slate-500">{{ col.hours }}ч</span>
+                            <span data-col-count class="text-xs font-mono px-2 py-0.5 rounded-lg bg-surface-700 text-slate-300 border border-slate-700/60">
+                                {{ col.tasks|length }}
+                            </span>
+                        </div>
                     </div>
 
                     <!-- Tasks Stack -->
-                    <div class="space-y-3 flex-1">
+                    <div data-tasks-stack class="space-y-3 flex-1">
                         {% for task in col.tasks %}
-                        <article class="group bg-surface-700/70 hover:bg-surface-700 border border-slate-700/60 hover:border-slate-600 rounded-xl p-4 transition shadow-sm flex flex-col justify-between gap-3">
+                        <article draggable="true"
+                                 data-task-card
+                                 data-task-id="{{ task.id }}"
+                                 data-status-url="{% url 'board:update_task_status' task.id %}"
+                                 data-edit-url="{% url 'board:edit_task' task.id %}"
+                                 data-title="{{ task.title }}"
+                                 data-description="{{ task.description }}"
+                                 data-project-id="{{ task.project_id|default:'' }}"
+                                 data-status="{{ task.status }}"
+                                 data-priority="{{ task.priority }}"
+                                 data-tag="{{ task.tag }}"
+                                 data-estimate="{{ task.estimate_hours }}"
+                                 data-due-date="{{ task.due_date_iso }}"
+                                 class="group bg-surface-700/70 hover:bg-surface-700 border border-slate-700/60 hover:border-violet-500/40 rounded-xl p-4 transition shadow-sm flex flex-col justify-between gap-3 cursor-grab active:cursor-grabbing">
                             <div>
-                                <!-- Top Meta: Priority & Tag -->
+                                <!-- Top Meta: Priority, Tag & Actions -->
                                 <div class="flex items-center justify-between gap-2 mb-2.5">
                                     <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-md font-medium
                                         {% if task.priority == 'critical' %}bg-rose-500/15 text-rose-300 border border-rose-500/30
@@ -298,15 +409,19 @@
                                         {{ task.get_priority_display }}
                                     </span>
 
-                                    <div class="flex items-center gap-1.5">
+                                    <div class="flex items-center gap-1">
                                         {% if task.tag %}
                                         <span class="text-[11px] font-mono text-slate-400 bg-surface-800 px-2 py-0.5 rounded-md border border-slate-800">
                                             #{{ task.tag }}
                                         </span>
                                         {% endif %}
+                                        <button type="button" onclick="openEditTaskModal(this)" title="Редактировать"
+                                                class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-violet-300 transition px-1 py-0.5 text-xs">
+                                            ✎
+                                        </button>
                                         <form method="post" action="{% url 'board:delete_task' task.id %}" onsubmit="return confirm('Удалить задачу?');">
                                             {% csrf_token %}
-                                            <button type="submit" title="Удалить" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 transition p-0.5">
+                                            <button type="submit" title="Удалить" class="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 transition px-1 py-0.5 text-xs">
                                                 ✕
                                             </button>
                                         </form>
@@ -314,13 +429,35 @@
                                 </div>
 
                                 <!-- Title & Description -->
-                                <h3 class="text-sm font-semibold text-slate-100 leading-snug mb-1.5 {% if task.status == 'done' %}line-through text-slate-400{% endif %}">
+                                <h3 data-task-title class="text-sm font-semibold text-slate-100 leading-snug mb-1.5 {% if task.status == 'done' %}line-through text-slate-400{% endif %}">
                                     {{ task.title }}
                                 </h3>
                                 {% if task.description %}
                                 <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed mb-2">
                                     {{ task.description }}
                                 </p>
+                                {% endif %}
+
+                                <!-- Deadline Badge -->
+                                {% if task.due_date %}
+                                <div class="mt-2">
+                                    <span data-deadline-badge class="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-md border
+                                        {% if task.is_overdue %}bg-rose-500/15 text-rose-300 border-rose-500/30
+                                        {% elif task.is_due_today %}bg-amber-500/15 text-amber-300 border-amber-500/30
+                                        {% elif task.is_due_soon %}bg-cyan-500/10 text-cyan-300 border-cyan-500/25
+                                        {% else %}bg-surface-800/80 text-slate-400 border-slate-700/70{% endif %}">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                        </svg>
+                                        {% if task.is_overdue %}
+                                            Просрочено • {{ task.due_date|date:"d.m" }}
+                                        {% elif task.is_due_today %}
+                                            Сегодня • {{ task.due_date|date:"d.m" }}
+                                        {% else %}
+                                            До {{ task.due_date|date:"d.m.Y" }}
+                                        {% endif %}
+                                    </span>
+                                </div>
                                 {% endif %}
                             </div>
 
@@ -339,8 +476,8 @@
 
                                 <form method="post" action="{% url 'board:update_task_status' task.id %}">
                                     {% csrf_token %}
-                                    <select name="status" onchange="this.form.submit()"
-                                            class="bg-surface-800 hover:bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                                    <select name="status" onchange="handleSelectStatusChange(this)"
+                                            class="bg-surface-800 hover:bg-surface-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-violet-500 cursor-pointer">
                                         {% for status_key, status_label in status_choices %}
                                         <option value="{{ status_key }}" {% if task.status == status_key %}selected{% endif %}>
                                             {{ status_label }}
@@ -351,8 +488,8 @@
                             </div>
                         </article>
                         {% empty %}
-                        <div class="h-32 border border-dashed border-slate-800/80 rounded-xl flex items-center justify-center text-xs text-slate-600">
-                            Пусто
+                        <div data-empty-placeholder class="h-32 border border-dashed border-slate-800/80 rounded-xl flex items-center justify-center text-xs text-slate-600">
+                            Перетащите задачу сюда
                         </div>
                         {% endfor %}
                     </div>
@@ -363,25 +500,31 @@
     </main>
 </div>
 
+<!-- Toast Notification -->
+<div id="boardToast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-surface-800/95 border border-violet-500/40 text-xs font-medium text-slate-100 shadow-2xl backdrop-blur-md flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+    <span id="boardToastText">Статус обновлён</span>
+</div>
+
 <!-- Modal: Create Task -->
-<div id="taskModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="taskModal" data-modal class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-surface-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
         <div class="flex items-center justify-between mb-5">
             <h3 class="text-base font-bold text-white">Новая задача</h3>
-            <button onclick="document.getElementById('taskModal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+            <button type="button" onclick="closeModal('taskModal')" class="text-slate-400 hover:text-white">✕</button>
         </div>
         <form method="post" action="{% url 'board:create_task' %}" class="space-y-4">
             {% csrf_token %}
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Заголовок *</label>
                 <input type="text" name="title" required placeholder="Например: Интегрировать Redis кэширование"
-                       class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                       class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
             </div>
 
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Описание</label>
                 <textarea name="description" rows="3" placeholder="Детали реализации, критерии приемки..."
-                          class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                          class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-violet-500"></textarea>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
@@ -397,7 +540,7 @@
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Тег</label>
                     <input type="text" name="tag" value="Feature" placeholder="Backend, UI, Bug..."
-                           class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                           class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500">
                 </div>
             </div>
 
@@ -432,11 +575,11 @@
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-700/80">
-                <button type="button" onclick="document.getElementById('taskModal').classList.add('hidden')"
+                <button type="button" onclick="closeModal('taskModal')"
                         class="px-4 py-2 rounded-xl bg-surface-700 text-xs text-slate-300 hover:text-white">
                     Отмена
                 </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white">
                     Создать задачу
                 </button>
             </div>
@@ -444,25 +587,106 @@
     </div>
 </div>
 
+<!-- Modal: Edit Task (v3.0) -->
+<div id="editTaskModal" data-modal class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-5">
+            <h3 class="text-base font-bold text-white">Редактировать задачу</h3>
+            <button type="button" onclick="closeModal('editTaskModal')" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <form id="editTaskForm" method="post" action="" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Заголовок *</label>
+                <input id="editTaskTitle" type="text" name="title" required
+                       class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Описание</label>
+                <textarea id="editTaskDescription" name="description" rows="3"
+                          class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-violet-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Проект</label>
+                    <select id="editTaskProject" name="project" class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
+                        <option value="">— Без проекта —</option>
+                        {% for proj in projects %}
+                        <option value="{{ proj.id }}">{{ proj.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Тег</label>
+                    <input id="editTaskTag" type="text" name="tag"
+                           class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-violet-500">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Статус</label>
+                    <select id="editTaskStatus" name="status" class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
+                        {% for k, v in status_choices %}
+                        <option value="{{ k }}">{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Приоритет</label>
+                    <select id="editTaskPriority" name="priority" class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200">
+                        {% for k, v in priority_choices %}
+                        <option value="{{ k }}">{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">Оценка (часов)</label>
+                    <input id="editTaskEstimate" type="number" name="estimate_hours" min="1" max="200"
+                           class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Дедлайн</label>
+                <input id="editTaskDueDate" type="date" name="due_date"
+                       class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-700/80">
+                <button type="button" onclick="closeModal('editTaskModal')"
+                        class="px-4 py-2 rounded-xl bg-surface-700 text-xs text-slate-300 hover:text-white">
+                    Отмена
+                </button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white">
+                    Сохранить изменения
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Modal: Create Project -->
-<div id="projectModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+<div id="projectModal" data-modal class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-surface-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <div class="flex items-center justify-between mb-5">
             <h3 class="text-base font-bold text-white">Новый проект</h3>
-            <button onclick="document.getElementById('projectModal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+            <button type="button" onclick="closeModal('projectModal')" class="text-slate-400 hover:text-white">✕</button>
         </div>
         <form method="post" action="{% url 'board:create_project' %}" class="space-y-4">
             {% csrf_token %}
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Название проекта *</label>
-                <input type="text" name="name" required placeholder="Например: Mobile App v2"
-                       class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <input type="text" name="name" required placeholder="Например: Mobile App v3"
+                       class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500">
             </div>
 
             <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Описание</label>
                 <textarea name="description" rows="2" placeholder="Краткая цель проекта..."
-                          class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                          class="w-full bg-surface-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-violet-500"></textarea>
             </div>
 
             <div>
@@ -475,15 +699,296 @@
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-700/80">
-                <button type="button" onclick="document.getElementById('projectModal').classList.add('hidden')"
+                <button type="button" onclick="closeModal('projectModal')"
                         class="px-4 py-2 rounded-xl bg-surface-700 text-xs text-slate-300 hover:text-white">
                     Отмена
                 </button>
-                <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white">
                     Создать проект
                 </button>
             </div>
         </form>
     </div>
 </div>
+
+<!-- Modal: Release v3.0 & GitOps Diagnostics -->
+<div id="releaseModal" data-modal class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-800 border border-violet-500/35 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/40">
+                    {{ app_version }}
+                </span>
+                <h3 class="text-base font-bold text-white">Диагностика релиза</h3>
+            </div>
+            <button type="button" onclick="closeModal('releaseModal')" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4 text-xs font-mono">
+            <div class="bg-surface-900/90 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-500 block text-[10px] uppercase mb-1">Текущий Pod / Host</span>
+                <span id="diagPodName" class="text-cyan-300 break-all">{{ pod_name }}</span>
+            </div>
+            <div class="bg-surface-900/90 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-500 block text-[10px] uppercase mb-1">Runtime стек</span>
+                <span class="text-slate-200">Django {{ django_version }} • Py {{ python_version }}</span>
+            </div>
+        </div>
+
+        <div class="mb-5">
+            <p class="text-xs font-semibold text-slate-300 mb-2">Что нового в патче v3.0:</p>
+            <ul class="space-y-1.5 text-xs text-slate-400">
+                <li>• <strong class="text-slate-200">Drag &amp; Drop Канбан</strong> — перетаскивание карточек с живым пересчётом метрик</li>
+                <li>• <strong class="text-slate-200">Редактирование задач</strong> — полное изменение параметров задачи и архивация проектов</li>
+                <li>• <strong class="text-slate-200">Контроль дедлайнов</strong> — бейджи просроченных задач, сортировка и быстрый фильтр</li>
+                <li>• <strong class="text-slate-200">Аналитика и экспорт</strong> — мультисегментная шкала спринта и выгрузка в CSV / JSON</li>
+                <li>• <strong class="text-slate-200">GitOps API</strong> — эндпоинт <code class="text-violet-300">/api/info/</code> для проверки раскатки подов</li>
+            </ul>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-700/80">
+            <button type="button" onclick="pingPodInfo()"
+                    class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-xs font-mono text-cyan-300 transition">
+                ⚡ Проверить /api/info/
+            </button>
+            <span id="diagPingStatus" class="text-[11px] font-mono text-slate-400 truncate">Готов к проверке</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getCsrfToken() {
+        const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        return input ? input.value : '';
+    }
+
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+    }
+
+    function openEditTaskModal(btn) {
+        const card = btn.closest('[data-task-card]');
+        if (!card) return;
+        document.getElementById('editTaskForm').action = card.dataset.editUrl;
+        document.getElementById('editTaskTitle').value = card.dataset.title || '';
+        document.getElementById('editTaskDescription').value = card.dataset.description || '';
+        document.getElementById('editTaskProject').value = card.dataset.projectId || '';
+        document.getElementById('editTaskTag').value = card.dataset.tag || 'Feature';
+        document.getElementById('editTaskStatus').value = card.dataset.status || 'todo';
+        document.getElementById('editTaskPriority').value = card.dataset.priority || 'medium';
+        document.getElementById('editTaskEstimate').value = card.dataset.estimate || '2';
+        document.getElementById('editTaskDueDate').value = card.dataset.dueDate || '';
+        openModal('editTaskModal');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+        const toast = document.getElementById('boardToast');
+        const text = document.getElementById('boardToastText');
+        if (!toast || !text) return;
+        text.textContent = message;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function refreshColumnCounters() {
+        document.querySelectorAll('[data-kanban-column]').forEach((col) => {
+            const stack = col.querySelector('[data-tasks-stack]');
+            const cards = stack.querySelectorAll('[data-task-card]');
+            const placeholder = stack.querySelector('[data-empty-placeholder]');
+
+            if (cards.length === 0 && !placeholder) {
+                const empty = document.createElement('div');
+                empty.setAttribute('data-empty-placeholder', '');
+                empty.className = 'h-32 border border-dashed border-slate-800/80 rounded-xl flex items-center justify-center text-xs text-slate-600';
+                empty.textContent = 'Перетащите задачу сюда';
+                stack.appendChild(empty);
+            } else if (cards.length > 0 && placeholder) {
+                placeholder.remove();
+            }
+
+            let hours = 0;
+            cards.forEach((c) => {
+                hours += parseInt(c.dataset.estimate || '0', 10) || 0;
+            });
+
+            const countEl = col.querySelector('[data-col-count]');
+            const hoursEl = col.querySelector('[data-col-hours]');
+            if (countEl) countEl.textContent = cards.length;
+            if (hoursEl) hoursEl.textContent = hours + 'ч';
+        });
+    }
+
+    function applyBoardStats(stats) {
+        if (!stats) return;
+        const setTxt = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        };
+        setTxt('stat-total', stats.total);
+        setTxt('sidebar-total', stats.total);
+        setTxt('stat-total-hours', stats.total_hours);
+        setTxt('stat-in-progress', stats.in_progress);
+        setTxt('stat-review', stats.review);
+        setTxt('stat-critical', stats.critical);
+        setTxt('stat-overdue', stats.overdue);
+        setTxt('sidebar-overdue', stats.overdue);
+        setTxt('stat-completion-rate', stats.completion_rate);
+        setTxt('stat-done-hours', stats.done_hours);
+
+        setTxt('legend-done', stats.done);
+        setTxt('legend-review', stats.review);
+        setTxt('legend-in-progress', stats.in_progress);
+        setTxt('legend-todo', stats.todo);
+
+        const setWidth = (id, pct) => {
+            const el = document.getElementById(id);
+            if (el) el.style.width = pct + '%';
+        };
+        setWidth('bar-done', stats.pct_done);
+        setWidth('bar-review', stats.pct_review);
+        setWidth('bar-in-progress', stats.pct_in_progress);
+        setWidth('bar-todo', stats.pct_todo);
+    }
+
+    async function persistTaskStatus(card, newStatus) {
+        const titleEl = card.querySelector('[data-task-title]');
+        if (titleEl) {
+            if (newStatus === 'done') {
+                titleEl.classList.add('line-through', 'text-slate-400');
+            } else {
+                titleEl.classList.remove('line-through', 'text-slate-400');
+            }
+        }
+        card.dataset.status = newStatus;
+        const selectEl = card.querySelector('select[name="status"]');
+        if (selectEl) selectEl.value = newStatus;
+
+        const targetColumn = document.querySelector(`[data-kanban-column="${newStatus}"] [data-tasks-stack]`);
+        if (targetColumn && card.parentElement !== targetColumn) {
+            targetColumn.prepend(card);
+        }
+        refreshColumnCounters();
+
+        try {
+            const resp = await fetch(card.dataset.statusUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken(),
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({ status: newStatus }),
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            if (data.ok) {
+                applyBoardStats(data.stats);
+                showToast('Статус обновлён → ' + data.status_label);
+            }
+        } catch (err) {
+            window.location.reload();
+        }
+    }
+
+    function handleSelectStatusChange(selectEl) {
+        const card = selectEl.closest('[data-task-card]');
+        if (!card) {
+            selectEl.form.submit();
+            return;
+        }
+        persistTaskStatus(card, selectEl.value);
+    }
+
+    async function pingPodInfo() {
+        const statusEl = document.getElementById('diagPingStatus');
+        const podEl = document.getElementById('diagPodName');
+        const started = performance.now();
+        if (statusEl) statusEl.textContent = 'Запрос...';
+        try {
+            const resp = await fetch('/api/info/', { cache: 'no-store' });
+            const data = await resp.json();
+            const ms = Math.round(performance.now() - started);
+            if (podEl && data.pod_name) podEl.textContent = data.pod_name;
+            if (statusEl) statusEl.textContent = `${data.version} • OK (${ms} мс)`;
+        } catch (e) {
+            if (statusEl) statusEl.textContent = 'Ошибка соединения';
+        }
+    }
+
+    // Drag & Drop initialization + Keyboard shortcuts
+    document.addEventListener('DOMContentLoaded', () => {
+        let draggedCard = null;
+
+        document.querySelectorAll('[data-task-card]').forEach((card) => {
+            card.addEventListener('dragstart', (e) => {
+                draggedCard = card;
+                card.classList.add('task-dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', card.dataset.taskId);
+            });
+
+            card.addEventListener('dragend', () => {
+                card.classList.remove('task-dragging');
+                draggedCard = null;
+                document.querySelectorAll('[data-kanban-column]').forEach((c) => {
+                    c.classList.remove('drop-zone-active');
+                });
+            });
+        });
+
+        document.querySelectorAll('[data-kanban-column]').forEach((col) => {
+            col.addEventListener('dragover', (e) => {
+                if (!draggedCard) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                col.classList.add('drop-zone-active');
+            });
+
+            col.addEventListener('dragleave', (e) => {
+                if (!col.contains(e.relatedTarget)) {
+                    col.classList.remove('drop-zone-active');
+                }
+            });
+
+            col.addEventListener('drop', (e) => {
+                e.preventDefault();
+                col.classList.remove('drop-zone-active');
+                if (!draggedCard) return;
+                const newStatus = col.dataset.kanbanColumn;
+                if (newStatus && newStatus !== draggedCard.dataset.status) {
+                    persistTaskStatus(draggedCard, newStatus);
+                }
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('[data-modal]').forEach((m) => m.classList.add('hidden'));
+            }
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if ((e.key === 'n' || e.key === 'N') && !['input', 'textarea', 'select'].includes(tag) && !e.ctrlKey && !e.metaKey) {
+                const allHidden = Array.from(document.querySelectorAll('[data-modal]')).every((m) => m.classList.contains('hidden'));
+                if (allHidden) {
+                    e.preventDefault();
+                    openModal('taskModal');
+                }
+            }
+        });
+
+        document.querySelectorAll('[data-modal]').forEach((modal) => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+        });
+    });
+</script>
 {% endblock %}

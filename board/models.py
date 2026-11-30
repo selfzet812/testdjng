@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from typing import ClassVar
 
 from django.db import models
@@ -97,3 +98,32 @@ class Task(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def due_date_iso(self) -> str:
+        return self.due_date.isoformat() if self.due_date else ""
+
+    @property
+    def is_overdue(self) -> bool:
+        return bool(
+            self.due_date
+            and self.status != self.Status.DONE
+            and self.due_date < date.today()
+        )
+
+    @property
+    def is_due_today(self) -> bool:
+        return bool(
+            self.due_date
+            and self.status != self.Status.DONE
+            and self.due_date == date.today()
+        )
+
+    @property
+    def is_due_soon(self) -> bool:
+        today = date.today()
+        return bool(
+            self.due_date
+            and self.status != self.Status.DONE
+            and today < self.due_date <= today + timedelta(days=2)
+        )
